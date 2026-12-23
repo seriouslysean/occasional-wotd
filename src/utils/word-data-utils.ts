@@ -32,7 +32,6 @@ import {
 } from '#utils/word-data-utils';
 import { getErrorMessage } from '#utils/text-utils';
 import { isWordData } from '#utils/stored-word-validation';
-import { assertOneWordPerAddress } from '#utils/word-addresses';
 import {
   getLetterStats,
   getWordStats,
@@ -51,9 +50,9 @@ import { logger } from '#astro-utils/logger';
  */
 export async function getWordsFromCollection(): Promise<WordData[]> {
   const { getCollection } = await import('astro:content');
-  const entries = await getCollection('words');
+  const words = await getCollection('words');
 
-  const words = entries
+  return words
     .map(entry => {
       const wordData: WordData = entry.data;
       if (!isWordData(wordData)) {
@@ -62,8 +61,6 @@ export async function getWordsFromCollection(): Promise<WordData[]> {
       return wordData;
     })
     .toSorted((a, b) => b.date.localeCompare(a.date));
-  assertOneWordPerAddress(words);
-  return words;
 }
 
 /**
