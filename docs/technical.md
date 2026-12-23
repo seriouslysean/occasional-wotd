@@ -261,10 +261,16 @@ Words load via Astro Content Collections at build time. `src/content.config.ts` 
 ```typescript
 export const collections = {
   words: defineCollection({
-    loader: glob({ pattern: '**/*.json', base: __WORD_DATA_PATH__ })
+    loader: glob({
+      pattern: '**/*.json',
+      base: __WORD_DATA_PATH__,
+      generateId: ({ entry }) => entry,
+    })
   })
 };
 ```
+
+An entry's ID is its file's path. Astro's own ID drops the extension and a closing `/index`, so it was the same for `2025/a.json` and `2025/a/index.json`, and one of the two words was lost.
 
 The CLI tools read the same files. `listWordFilePaths()` in `tools/word-file-paths.ts` applies the loader's rule (every `.json` file at any depth under the words directory, no file or directory whose name starts with a dot, symbolic links followed), and `getWordFiles()` (add-word, generate-images, regenerate-all-words) and normalize-word-data both list the corpus through it, so the tools agree with each other and with the build on which files hold a word. Each word's date is the one its record stores, as the build reads it, never the file name: `getWordFiles()` reports a file with no valid `date` as a failure, and regenerate-all-words holds the record it is about to write to `isWordData` and refuses an invalid one, leaving the file as it was. One difference is deliberate: the loader lists a directory that a link also points to under both paths, and the tools list it once, under the path that sorts first, so no word is processed twice. A directory that cannot be listed is a failure, not an empty one. add-word writes `{year}/{YYYYMMDD}.json`; a word file placed anywhere else under the words directory is still built and still read. add-word scans the corpus once and answers its date, word and slug checks from that scan: a date is taken when any file stores it, and `--overwrite` replaces that file where it is.
 
@@ -385,7 +391,7 @@ npm keeps any flag written before a bare `--` for itself, so a tool's flags alwa
 
 ### `add-word.ts`
 
-Adds a word with dictionary validation and duplicate detection. A word page's URL is `/word/<slug>/`, and `slugify()` spells an accented letter plain (`sacré bleu` is `/word/sacre-bleu/`; see Accented Letters) and keeps only ASCII letters, digits, underscores and hyphens, so add-word refuses a word whose slug is empty (`&`, `日本`: the page would be `/word/` itself) and a word whose slug a different stored word already has (`can't` beside `cant`: both would be `/word/cant/`; `résumé` beside `resume`: both would be `/word/resume/`). `astro.config.ts` makes the same check of every stored word file (`assertOneWordPerAddress()` in `utils/word-addresses.ts`) and stops the build with both words and their dates, since Astro would publish only one of the two pages. It checks the files and not the content collection, which keeps one of two files with the same entry ID (`2025/a.json` and `2025/a/index.json`). regenerate-all-words, which keeps each word's text, reads stored words as they are. It does not render the social card: the Add Word workflow runs the complete image generation afterwards (see Image Generation).
+Adds a word with dictionary validation and duplicate detection. A word page's URL is `/word/<slug>/`, and `slugify()` spells an accented letter plain (`sacré bleu` is `/word/sacre-bleu/`; see Accented Letters) and keeps only ASCII letters, digits, underscores and hyphens, so add-word refuses a word whose slug is empty (`&`, `日本`: the page would be `/word/` itself) and a word whose slug a different stored word already has (`can't` beside `cant`: both would be `/word/cant/`; `résumé` beside `resume`: both would be `/word/resume/`). The build makes the same check of the stored words (`assertOneWordPerAddress()` in `utils/word-addresses.ts`) and stops with both words and their dates, since Astro would publish one of the two pages and only warn about the other. regenerate-all-words, which keeps each word's text, reads stored words as they are. It does not render the social card: the Add Word workflow runs the complete image generation afterwards (see Image Generation).
 
 A word is lowercased before it is looked up and stored, unless `--preserve-case` (the workflow's `preserve_case` box) is given. An entry a dictionary spells with a capital needs it: Wiktionary's titles are case-sensitive, so `Japan` or `Amblypygi` is found and `japan` or `amblypygi` is not, and without the flag such a word is reported as not found.
 
@@ -500,7 +506,7 @@ Through 3.26 the site linked the slashless form everywhere (`trailingSlash: 'nev
 
 `slugify()` spells an accented letter as its plain letter: é is e, and ü is u, not ue. It takes the letter apart by Unicode's canonical decomposition (NFD) and drops the mark. The letters that decomposition leaves whole are spelled as CLDR's [Latin-ASCII transform](https://github.com/unicode-org/cldr/blob/main/common/transforms/Latin-ASCII.xml) spells them: ß is ss, æ is ae, œ is oe, ø is o, đ and ð are d, þ is th, ł is l and ı is i. Any other letter outside ASCII is dropped.
 
-Through 3.31 an accented letter was dropped as well, and `sacré bleu` was at `/word/sacr-bleu/`. `getWordRedirects()` in `utils/word-addresses.ts` works out that address for each word that has such a letter, and `astro.config.ts` hands the list to Astro's [`redirects`](https://docs.astro.build/en/reference/configuration-reference/#redirects), so each site redirects its own words and there is no list to keep. A static build writes each one as a page that refreshes to the new address, names it as canonical, is `noindex` and stays out of the sitemap. The rule has no cut-off date, so a word added later gets the same page at an address it never had, unless an older word had it: of two words with one old address (`rôle` and `râle` were both `/word/rle/`), the older keeps it. An address that is another word's own page now stays that word's.
+Through 3.31 an accented letter was dropped as well, and `sacré bleu` was at `/word/sacr-bleu/`. `getWordRedirects()` in `utils/word-addresses.ts` works out that address for each word that has such a letter, and `astro.config.ts` hands the list to Astro's [`redirects`](https://docs.astro.build/en/reference/configuration-reference/#redirects), so each site redirects its own words and there is no list to keep. A static build writes each one as a page that refreshes to the new address, names it as canonical, is `noindex` and stays out of the sitemap. The rule has no cut-off date, so a word added later gets the same page at an address it never had, unless an older word had it: of two words with one old address (`rôle` and `râle` were both `/word/rle/`), the older keeps it. An address that is another word's own page now stays that word's. The list is made when Astro reads its config, so an accented word added while the dev server runs has its redirect after a restart.
 
 ### Route Structure
 
