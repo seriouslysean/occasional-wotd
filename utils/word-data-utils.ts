@@ -162,12 +162,13 @@ const isAffix = (headword: string): boolean => /^[-\u2010\u2011]|[-\u2010\u2011]
 
 // What two headwords are compared by: their letters and digits, with the words
 // between hyphens. An accented letter counts as itself, stored whole or as a
-// letter and its mark, so "rôle" is neither "râle" nor "role".
+// letter and its mark, so "rôle" is neither "râle" nor "role". No apostrophe
+// counts, nor the one Unicode has as a modifier letter (U+02BC).
 const headwordKey = (headword: string): string =>
   headword
     .toLowerCase()
     .normalize('NFC')
-    .replaceAll(/[^\p{L}\p{M}\p{N}_\s-]/gu, '')
+    .replaceAll(/[^\p{Ll}\p{Lo}\p{M}\p{N}_\s-]/gu, '')
     .replaceAll(/[\s-]+/g, '-')
     .replaceAll(/^-|-$/g, '');
 
