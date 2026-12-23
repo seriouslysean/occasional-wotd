@@ -1,10 +1,11 @@
 import { isEntryPoint } from '#tools/entry';
 import { COMMON_ENV_DOCS, parseToolArgs, showHelp } from '#tools/help-utils';
-import { createWordEntry, findSlugCollision, findWordInFiles, getWordFiles } from '#tools/utils';
+import { createWordEntry, findWordInFiles, getWordFiles } from '#tools/utils';
 import { getTodayYYYYMMDD, isValidDate } from '#utils/date-utils';
 import { isNotDisplayable, isWordNotFound } from '#utils/adapter-utils';
 import { exit, getErrorMessage, logger } from '#utils/logger';
 import { slugify } from '#utils/text-utils';
+import { findSlugCollision } from '#utils/word-addresses';
 
 /**
  * Validates that a date is not in the future
@@ -97,8 +98,9 @@ export async function addWord(input: string, options: AddWordOptions = {}): Prom
     }
 
     // A different word with the same slug ("can't" beside "cant") would claim
-    // the same page, and only one of the two could be built.
-    const slugCollision = findSlugCollision(word, targetDate, scan.files);
+    // the same page, and only one of the two could be built. The word on the
+    // date itself is no rival: --overwrite replaces it.
+    const slugCollision = findSlugCollision(word, scan.files.filter(file => file.date !== targetDate));
     if (slugCollision) {
       logger.warn('Word shares its URL slug with a different word', {
         word,

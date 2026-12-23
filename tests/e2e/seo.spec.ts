@@ -63,7 +63,9 @@ test.describe('SEO build output', () => {
 			throw new Error('word link has no href');
 		}
 
-		await page.goto(`/word/${word.replaceAll(/[^\w ]/g, '').replaceAll(' ', '-')}/`);
+		const formerPath = `/word/${word.replaceAll(/[^\w ]/g, '').replaceAll(' ', '-')}/`;
+		expect(href).not.toBe(formerPath);
+		await page.goto(formerPath);
 		await page.waitForURL(url => url.pathname === href);
 		await expect(page.locator('#word-title')).toHaveText(word);
 	});

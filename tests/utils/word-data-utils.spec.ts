@@ -1080,17 +1080,20 @@ describe('word-page surfacing helpers (utils/word-data-utils)', () => {
       expect(getWordDetails(word)).toMatchObject({ definition: 'state, condition, quality' });
     });
 
-    it('leaves out the entry of a word that differs only in its accents', () => {
+    it.each([
+      ['as one character', 'r\u00e9sum\u00e9'],
+      ['as a letter and a mark', 're\u0301sume\u0301'],
+    ])('leaves out the entry spelt without the accents of a word that stores them %s', (_form, headword) => {
       const word: WordData = {
-        word: 'resume',
+        word: headword,
         date: '20250101',
         adapter: 'merriam-webster',
         data: [
-          { id: 'r\u00e9sum\u00e9', partOfSpeech: 'noun', text: 'a summary of experience' },
           { id: 'resume', partOfSpeech: 'verb', text: 'to begin again' },
+          { id: 'r\u00e9sum\u00e9', partOfSpeech: 'noun', text: 'a summary of experience' },
         ],
       };
-      expect(getWordSenses(word).map(sense => sense.partOfSpeech)).toEqual(['verb']);
+      expect(getWordSenses(word).map(sense => sense.partOfSpeech)).toEqual(['noun']);
     });
 
     it.each([

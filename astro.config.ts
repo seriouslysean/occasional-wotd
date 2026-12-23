@@ -13,7 +13,7 @@ import { listWordFilePaths } from '#tools/word-file-paths';
 import { isHexColor } from '#utils/color-utils';
 import { getCodeHash } from '#utils/code-hash';
 import { parseWordData } from '#utils/stored-word-validation';
-import { getWordRedirects } from '#utils/word-redirects';
+import { getWordRedirects } from '#utils/word-addresses';
 
 const colorFields = {
   COLOR_PRIMARY: { default: '#9a3412' },
@@ -108,7 +108,7 @@ const base = process.env.BASE_PATH;
 // is a content collection to ask. createPaths() is called here, not read as
 // `paths`, because SOURCE_DIR may have come from the .env loaded above.
 const storedWords = listWordFilePaths(createPaths().words).files
-  .map(file => parseWordData(readFileSync(file, 'utf8'), file).word);
+  .map(file => parseWordData(readFileSync(file, 'utf8'), file));
 // Sentry requires DSN to function — match the CLI logger's guard pattern
 const sentryEnabled = process.env.SENTRY_ENABLED === 'true' && !!process.env.SENTRY_DSN;
 if (process.env.SENTRY_ENABLED === 'true' && !process.env.SENTRY_DSN) {

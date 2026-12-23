@@ -161,6 +161,11 @@ export const isValidDictionaryData = (data: DictionaryDefinition[]): boolean =>
 // one (U+2011), which a headword copied from a page carries.
 const isAffix = (headword: string): boolean => /^[-\u2010\u2011]|[-\u2010\u2011]$/.test(headword.trim());
 
+// The slug a headword is compared by. An accent can be stored as a mark after
+// its letter, which asciiSlug would drop and leave the letter: joined first,
+// "résumé" is the same headword in both forms, and never "resume".
+const headwordSlug = (headword: string): string => asciiSlug(headword.normalize('NFC'));
+
 interface WordDefinitions {
   definitions: DisplayableDefinition[];
   /** True when the word has no definition of its own and the first displayable one stands in for it. */
@@ -184,8 +189,7 @@ interface WordDefinitions {
  * drops the hyphen that marks an affix, and Merriam-Webster returns "the-"
  * (god), "-an" and "-a-" with "the", "an" and "a": an entry is the word's own
  * only when it is an affix exactly when the word is, so "-ness" keeps "-ness".
- * An accent makes another headword, "résumé" beside "resume", so the slug here
- * is asciiSlug's, which does not spell an accented letter plain.
+ * An accent makes another headword, "résumé" beside "resume" (headwordSlug).
  *
  * The word's own entries are picked out first and the displayability rule is
  * applied to them alone. Its abbreviation half compares the entries of one
@@ -200,14 +204,14 @@ interface WordDefinitions {
  * under "index"), the first displayable definition of the whole lookup does.
  */
 const getWordDefinitions = (wordData: Pick<WordData, 'word' | 'data'>): WordDefinitions => {
-  const wordSlug = asciiSlug(wordData.word);
+  const wordSlug = headwordSlug(wordData.word);
   const wordIsAffix = isAffix(wordData.word);
   const own = getDisplayableDefinitions(wordData.data.filter(def =>
-    !def.id || (asciiSlug(def.id) === wordSlug && isAffix(def.id) === wordIsAffix)));
+    !def.id || (headwordSlug(def.id) === wordSlug && isAffix(def.id) === wordIsAffix)));
   if (own.length > 0) {
     return { definitions: own, standIn: false };
   }
-  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && asciiSlug(def.id) === wordSlug));
+  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && headwordSlug(def.id) === wordSlug));
   return spelledAlike.length > 0
     ? { definitions: spelledAlike, standIn: true }
     : { definitions: getDisplayableDefinitions(wordData.data).slice(0, 1), standIn: true };
