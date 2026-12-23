@@ -124,6 +124,15 @@ describe('adapter-utils', () => {
       expect(error.cause.name).toBe('TimeoutError');
     });
 
+    // fetch refuses this address before any request and quotes it in full.
+    // The message is printed, and sent to Sentry when it is on
+    it('keeps the API key out of the error for an address without its scheme', async () => {
+      const error = getError(await adapterFetch('dictionary.example/json/test?key=secret', 'Merriam-Webster').catch(e => e));
+
+      expect(error.message).toContain('dictionary.example/json/test');
+      expect(error.message).not.toContain('secret');
+    });
+
     it('wraps non-Error throws with adapter context', async () => {
       vi.stubGlobal('fetch', vi.fn().mockRejectedValue('connection reset'));
 

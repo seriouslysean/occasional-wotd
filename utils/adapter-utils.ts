@@ -84,7 +84,9 @@ export async function adapterFetch(url: string, adapterName: string, headers?: R
     if (error instanceof Error && error.name === 'TimeoutError') {
       throw new Error(`${adapterName} request timed out after ${ADAPTER_FETCH_TIMEOUT_MS}ms`, { cause: error });
     }
-    throw new Error(`${adapterName} network request failed: ${getErrorMessage(error)}`, { cause: error });
+    // fetch quotes an address it cannot parse, and the query carries the API key
+    const reason = getErrorMessage(error).replaceAll(url, url.replace(/\?.*$/, ''));
+    throw new Error(`${adapterName} network request failed: ${reason}`, { cause: error });
   }
 }
 
