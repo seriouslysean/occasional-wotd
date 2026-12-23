@@ -1080,6 +1080,19 @@ describe('word-page surfacing helpers (utils/word-data-utils)', () => {
       expect(getWordDetails(word)).toMatchObject({ definition: 'state, condition, quality' });
     });
 
+    it('leaves out the entry of a word that differs only in its accents', () => {
+      const word: WordData = {
+        word: 'resume',
+        date: '20250101',
+        adapter: 'merriam-webster',
+        data: [
+          { id: 'r\u00e9sum\u00e9', partOfSpeech: 'noun', text: 'a summary of experience' },
+          { id: 'resume', partOfSpeech: 'verb', text: 'to begin again' },
+        ],
+      };
+      expect(getWordSenses(word).map(sense => sense.partOfSpeech)).toEqual(['verb']);
+    });
+
     it.each([
       ['a non-breaking hyphen', '\u2011ness'],
       ['a typographic hyphen', '\u2010ness'],

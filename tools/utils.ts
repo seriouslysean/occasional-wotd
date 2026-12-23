@@ -219,11 +219,12 @@ export const findExistingWord = (word: string, options: WordFileScanOptions = {}
 
 /**
  * Finds a stored word, on any other date, whose page URL the given word would
- * share. The word page's path is slugify(word), which keeps only ASCII
- * letters, digits, underscores and hyphens, so "can't" and "cant" are one
- * page: the build would write both to /word/cant. It reads the headwords of
- * a scan the caller already made; the word on `date` itself is left out,
- * since --overwrite replaces it.
+ * share. The word page's path is slugify(word), which spells an accented
+ * letter plain and keeps only ASCII letters, digits, underscores and hyphens,
+ * so "can't" and "cant" are one page, and so are "résumé" and "resume": the
+ * build would write both words to it. It reads the headwords of a scan the
+ * caller already made; the word on `date` itself is left out, since
+ * --overwrite replaces it.
  */
 export function findSlugCollision(word: string, date: string, files: readonly WordFileInfo[]): WordFileInfo | undefined {
   const slug = slugify(word);

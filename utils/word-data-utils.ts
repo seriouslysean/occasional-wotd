@@ -8,7 +8,7 @@ import { MAX_SENSE_EXAMPLES } from '#constants/text-patterns';
 import { getMonthSlugFromDate } from '#utils/date-utils';
 import { getDefinitionLicense } from '#utils/attribution-utils';
 import { toDefinitionSegments } from '#utils/definition-text';
-import { slugify } from '#utils/text-utils';
+import { asciiSlug } from '#utils/text-utils';
 
 /**
  * The word a site shows as today's: the newest word dated on or before
@@ -184,6 +184,8 @@ interface WordDefinitions {
  * drops the hyphen that marks an affix, and Merriam-Webster returns "the-"
  * (god), "-an" and "-a-" with "the", "an" and "a": an entry is the word's own
  * only when it is an affix exactly when the word is, so "-ness" keeps "-ness".
+ * An accent makes another headword, "résumé" beside "resume", so the slug here
+ * is asciiSlug's, which does not spell an accented letter plain.
  *
  * The word's own entries are picked out first and the displayability rule is
  * applied to them alone. Its abbreviation half compares the entries of one
@@ -198,14 +200,14 @@ interface WordDefinitions {
  * under "index"), the first displayable definition of the whole lookup does.
  */
 const getWordDefinitions = (wordData: Pick<WordData, 'word' | 'data'>): WordDefinitions => {
-  const wordSlug = slugify(wordData.word);
+  const wordSlug = asciiSlug(wordData.word);
   const wordIsAffix = isAffix(wordData.word);
   const own = getDisplayableDefinitions(wordData.data.filter(def =>
-    !def.id || (slugify(def.id) === wordSlug && isAffix(def.id) === wordIsAffix)));
+    !def.id || (asciiSlug(def.id) === wordSlug && isAffix(def.id) === wordIsAffix)));
   if (own.length > 0) {
     return { definitions: own, standIn: false };
   }
-  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && slugify(def.id) === wordSlug));
+  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && asciiSlug(def.id) === wordSlug));
   return spelledAlike.length > 0
     ? { definitions: spelledAlike, standIn: true }
     : { definitions: getDisplayableDefinitions(wordData.data).slice(0, 1), standIn: true };
