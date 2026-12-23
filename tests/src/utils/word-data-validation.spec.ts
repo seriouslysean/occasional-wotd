@@ -33,15 +33,18 @@ describe('word collection loading', () => {
   });
 
   // Astro publishes one of the two pages and only warns about the other
-  it('fails the build with both words and their dates when two share an address', async () => {
+  it.each([
+    ['one spelt with accents', 'r\u00e9sum\u00e9', '20250102'],
+    ['the same word and date in a second file', 'resume', '20250101'],
+  ])('fails the build with both words and their dates when two share an address: %s', async (_case, word, date) => {
     const data: WordData['data'] = [{ text: 'a definition', partOfSpeech: 'noun' }];
     ctx.words = [
-      { id: '2025/20250101', data: { word: 'resume', date: '20250101', adapter: 'manual', data } },
-      { id: '2025/20250102', data: { word: 'r\u00e9sum\u00e9', date: '20250102', adapter: 'manual', data } },
+      { id: '2025/a.json', data: { word, date, adapter: 'manual', data } },
+      { id: '2025/b.json', data: { word: 'resume', date: '20250101', adapter: 'manual', data } },
     ];
 
     await expect(import('#astro-utils/word-data-utils')).rejects.toThrow(
-      '"r\u00e9sum\u00e9" (20250102) and "resume" (20250101) share the address /word/resume',
+      `"${word}" (${date}) and "resume" (20250101) share the address /word/resume`,
     );
   });
 

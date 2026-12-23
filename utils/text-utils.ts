@@ -41,9 +41,8 @@ const PLAIN_SPELLINGS: Readonly<Record<string, string>> = {
 
 /**
  * The slug of a string's ASCII characters alone: an accented letter is left
- * out, not spelled plain. It tells "résumé" from "resume" where a slug stands
- * for a headword, and gives the address a word had while addresses were built
- * this way (getWordRedirects). Every address comes from slugify().
+ * out, not spelled plain. It gives the address a word had while addresses were
+ * built this way (getWordRedirects). Every address comes from slugify().
  */
 export const asciiSlug = (str: string): string => {
   return str

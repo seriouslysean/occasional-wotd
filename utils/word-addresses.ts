@@ -19,11 +19,12 @@ export const findSlugCollision = <T extends DatedWord>(word: string, others: rea
 /**
  * Throws when two stored words share an address, naming both. The build would
  * write the page of one, only warn about the other, and publish the site
- * without it. A record the loader lists twice, through a link, is one word.
+ * without it. Two files with the same word and date are two words as well: the
+ * site would list both and have one page.
  */
 export const assertOneWordPerAddress = (words: readonly DatedWord[]): void => {
-  for (const { word, date } of words) {
-    const other = findSlugCollision(word, words.filter(stored => stored.word !== word || stored.date !== date));
+  for (const [index, { word, date }] of words.entries()) {
+    const other = findSlugCollision(word, words.slice(index + 1));
     if (other) {
       throw new Error(`"${word}" (${date}) and "${other.word}" (${other.date}) share the address ${ROUTES.WORD(word)}: change or remove one`);
     }

@@ -1081,16 +1081,17 @@ describe('word-page surfacing helpers (utils/word-data-utils)', () => {
     });
 
     it.each([
-      ['as one character', 'r\u00e9sum\u00e9'],
-      ['as a letter and a mark', 're\u0301sume\u0301'],
-    ])('leaves out the entry spelt without the accents of a word that stores them %s', (_form, headword) => {
+      ['none, beside accents stored as one character', 'r\u00e9sum\u00e9', 'r\u00e9sum\u00e9', 'resume'],
+      ['none, beside accents stored as a letter and a mark', 're\u0301sume\u0301', 'r\u00e9sum\u00e9', 'resume'],
+      ['others', 'ro\u0302le', 'r\u00f4le', 'r\u00e2le'],
+    ])('leaves out an entry whose accents are %s', (_accents, headword, ownId, otherId) => {
       const word: WordData = {
         word: headword,
         date: '20250101',
         adapter: 'merriam-webster',
         data: [
-          { id: 'resume', partOfSpeech: 'verb', text: 'to begin again' },
-          { id: 'r\u00e9sum\u00e9', partOfSpeech: 'noun', text: 'a summary of experience' },
+          { id: otherId, partOfSpeech: 'verb', text: 'the meaning of another word' },
+          { id: ownId, partOfSpeech: 'noun', text: 'the meaning of this one' },
         ],
       };
       expect(getWordSenses(word).map(sense => sense.partOfSpeech)).toEqual(['noun']);

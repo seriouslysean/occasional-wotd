@@ -8,7 +8,6 @@ import { MAX_SENSE_EXAMPLES } from '#constants/text-patterns';
 import { getMonthSlugFromDate } from '#utils/date-utils';
 import { getDefinitionLicense } from '#utils/attribution-utils';
 import { toDefinitionSegments } from '#utils/definition-text';
-import { asciiSlug } from '#utils/text-utils';
 
 /**
  * The word a site shows as today's: the newest word dated on or before
@@ -161,10 +160,16 @@ export const isValidDictionaryData = (data: DictionaryDefinition[]): boolean =>
 // one (U+2011), which a headword copied from a page carries.
 const isAffix = (headword: string): boolean => /^[-\u2010\u2011]|[-\u2010\u2011]$/.test(headword.trim());
 
-// The slug a headword is compared by. An accent can be stored as a mark after
-// its letter, which asciiSlug would drop and leave the letter: joined first,
-// "résumé" is the same headword in both forms, and never "resume".
-const headwordSlug = (headword: string): string => asciiSlug(headword.normalize('NFC'));
+// What two headwords are compared by: their letters and digits, with the words
+// between hyphens. An accented letter counts as itself, stored whole or as a
+// letter and its mark, so "rôle" is neither "râle" nor "role".
+const headwordKey = (headword: string): string =>
+  headword
+    .toLowerCase()
+    .normalize('NFC')
+    .replaceAll(/[^\p{L}\p{M}\p{N}_\s-]/gu, '')
+    .replaceAll(/[\s-]+/g, '-')
+    .replaceAll(/^-|-$/g, '');
 
 interface WordDefinitions {
   definitions: DisplayableDefinition[];
@@ -185,11 +190,11 @@ interface WordDefinitions {
  * Their `id` differs from the headword, so they are left out. Homographs share
  * the headword's `id` and stay, as does a definition with no `id`.
  *
- * An `id` is compared by slug, so "ice-cream" is "ice cream". The slug also
+ * An `id` is compared by headwordKey, so "ice-cream" is "ice cream". The key also
  * drops the hyphen that marks an affix, and Merriam-Webster returns "the-"
  * (god), "-an" and "-a-" with "the", "an" and "a": an entry is the word's own
  * only when it is an affix exactly when the word is, so "-ness" keeps "-ness".
- * An accent makes another headword, "résumé" beside "resume" (headwordSlug).
+ * An accent makes another headword, "résumé" beside "resume".
  *
  * The word's own entries are picked out first and the displayability rule is
  * applied to them alone. Its abbreviation half compares the entries of one
@@ -204,14 +209,14 @@ interface WordDefinitions {
  * under "index"), the first displayable definition of the whole lookup does.
  */
 const getWordDefinitions = (wordData: Pick<WordData, 'word' | 'data'>): WordDefinitions => {
-  const wordSlug = headwordSlug(wordData.word);
+  const wordKey = headwordKey(wordData.word);
   const wordIsAffix = isAffix(wordData.word);
   const own = getDisplayableDefinitions(wordData.data.filter(def =>
-    !def.id || (headwordSlug(def.id) === wordSlug && isAffix(def.id) === wordIsAffix)));
+    !def.id || (headwordKey(def.id) === wordKey && isAffix(def.id) === wordIsAffix)));
   if (own.length > 0) {
     return { definitions: own, standIn: false };
   }
-  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && headwordSlug(def.id) === wordSlug));
+  const spelledAlike = getDisplayableDefinitions(wordData.data.filter(def => def.id && headwordKey(def.id) === wordKey));
   return spelledAlike.length > 0
     ? { definitions: spelledAlike, standIn: true }
     : { definitions: getDisplayableDefinitions(wordData.data).slice(0, 1), standIn: true };
