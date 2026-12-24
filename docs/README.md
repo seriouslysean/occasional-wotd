@@ -1,6 +1,6 @@
 # occasional-wotd
 
-A template for a family word-of-the-day website. Add a word when you like, and the site keeps all the earlier ones.
+A template for a family word-of-the-day website. Add a word for today or any past day, and the site keeps them all.
 
 ```
                 ██     ██  ██████  ██████  ██████
@@ -26,7 +26,7 @@ A template for a family word-of-the-day website. Add a word when you like, and t
 - **Share cards**: a picture of each word for social media, made by a command
 - **Your settings**: title, colors and dictionaries are environment variables
 - **Accessible**: works with the keyboard, and pictures and links have text for screen readers
-- **Static**: built with Astro, so any web host can serve it
+- **Static**: built with Astro. Any web host that serves a folder's `index.html` will do
 
 ## Quick Start
 
