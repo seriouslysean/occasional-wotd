@@ -69,7 +69,9 @@ beforeAll(async () => {
   ctx.drawnDir = ctx.outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wotd-image-drawn-'));
   setUpCorpus();
   const drawn = await runCorpus();
-  expect(drawn.code).toBe(0);
+  if (drawn.code !== 0) {
+    throw new Error(`The corpus was not drawn: ${drawn.stderr}`);
+  }
 }, 120000);
 
 afterAll(() => {
