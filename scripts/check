@@ -29,7 +29,7 @@ else
 fi
 step lint npm run lint
 step typecheck npm run typecheck
-slow test npm test
+slow test npm test -- --bail=1
 # A site tracks its own words under data/words; the engine tracks none. Set and
 # empty, SOURCE_DIR selects data/words and wins over a .env value, as
 # SENTRY_ENABLED does: this build must not report to Sentry.
