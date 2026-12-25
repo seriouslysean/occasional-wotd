@@ -21,6 +21,11 @@ step() {
 slow() {
   if [[ $status -eq 0 ]]; then step "$@"; else echo "NOT RUN $1"; fi
 }
+# The packages package-lock.json names, as CI installs them: a new worktree has none, and after a merge the old ones can be here.
+if ! [[ node_modules/.package-lock.json -nt package-lock.json ]]; then
+  step packages npm ci
+  [[ $status -eq 0 ]] || exit 1
+fi
 if command -v actionlint >/dev/null; then
   step actionlint actionlint
 else
