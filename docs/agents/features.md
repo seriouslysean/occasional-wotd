@@ -370,9 +370,7 @@ See [backlog.md](backlog.md).
 
 ### Client-Side Search — SHIPPED
 
-Zero-dependency starts-with search behind a header magnifying-glass icon, over
-the existing `/words.json`. Progressive enhancement with a no-JS fallback (the
-All Words page). See the Word Enrichment Bucket above.
+See "Static search" in the Word Enrichment Bucket above.
 
 ## Tier 3: Lower Impact
 

@@ -11,9 +11,7 @@ year via `WordContext.astro`. See [features.md](features.md) for detail.
 
 ### Client-Side Search — SHIPPED
 
-Zero-dependency starts-with search behind a header magnifying-glass icon, over
-the existing `/words.json` (shared with the random-word button). Progressive
-enhancement; the All Words page is the no-JS fallback.
+See "Static search" in [features.md](features.md).
 
 ### Error Handling Consistency
 
@@ -23,8 +21,8 @@ enhancement; the All Words page is the no-JS fallback.
   side effects.
 - Adapter HTTP errors, JSON parsing, and word-not-found all use shared
   helpers from `utils/adapter-utils.ts`.
-- Remaining: no standardized error types, mixed strategies in non-CLI code
-  (throw, return null, log and continue).
+- Remaining: no standardized error types outside the adapters, mixed
+  strategies in non-CLI code (throw, return null, log and continue).
 
 ### HTML/SEO
 

@@ -29,7 +29,7 @@ gh pr view 58 --json title,state,additions,deletions,changedFiles
 ### Avoid
 
 ```sh
-# Don't do this — fetches everything including full diffs
+# Don't do this — fetches everything, not the fields you need
 gh pr view 58
 gh api repos/OWNER/REPO/pulls/58
 
@@ -80,7 +80,7 @@ Use `--jq` inline with `gh` rather than piping to a separate `jq` process when p
 gh pr list --json number,title --jq '.[].number'
 
 # Pipe to jq only for complex transforms
-gh api repos/OWNER/REPO/pulls --jq '[.[] | {number, title, user: .user.login}]'
+gh api repos/OWNER/REPO/pulls | jq '[.[] | {number, title, user: .user.login}]'
 
 # Extract specific nested fields
 gh api repos/OWNER/REPO/actions/runs --jq '.workflow_runs[:3] | .[].conclusion'
