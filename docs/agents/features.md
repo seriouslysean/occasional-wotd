@@ -32,8 +32,8 @@ enrichment, search, and build-time visualizations. All code is site-agnostic
   `buildWordData` keeps add-word and the backfill in sync; backfill preserves
   `preserveCase`. WordNet credited in `CREDITS.md` (no UI attribution required).
 - **Static search.** Zero-dependency search behind a header magnifying-glass
-  icon — a starts-with filter over the existing `/words.json`. CSP-clean
-  processed script, XSS-safe rendering, hidden until JS reveals it; the All Words
+  icon — a starts-with filter over the existing `/words.json`, shared with the
+  random-word button. CSP-clean processed script, XSS-safe rendering, hidden until JS reveals it; the All Words
   page is the no-JS fallback. Chosen over MiniSearch for simplicity.
 - **Build-time visualizations** (sections on `/stats` and `/browse/[year]`): a
   CSS-Grid publishing-activity heatmap, a deterministic hand-rolled SVG
@@ -370,9 +370,7 @@ See [backlog.md](backlog.md).
 
 ### Client-Side Search — SHIPPED
 
-Zero-dependency starts-with search behind a header magnifying-glass icon, over
-the existing `/words.json`. Progressive enhancement with a no-JS fallback (the
-All Words page). See the Word Enrichment Bucket above.
+See "Static search" in the Word Enrichment Bucket above.
 
 ## Tier 3: Lower Impact
 
